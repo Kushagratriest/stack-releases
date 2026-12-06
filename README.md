@@ -1,6 +1,6 @@
 <h1 align="center">Stack</h1>
-<p align="center"><b>A study planner with a Dynamic Island for Windows 11.</b><br>
-It reads your own syllabus and past papers, plans your study time, and keeps a live timer at the top of your screen while you work in any app.</p>
+<p align="center"><b>Your desktop command centre: tasks, AI agents and your team, live on a Dynamic Island.</b><br>
+A black pill at the top of your Windows 11 screen that shows what matters right now: your focus timer, your music, what your AI agents are doing, and what your team just sent you. Behind it, one place for your plans.</p>
 
 <p align="center"><a href="https://github.com/Kushagratriest/stack-releases/releases/latest"><b>Download for Windows 11 →</b></a></p>
 
@@ -8,13 +8,17 @@ It reads your own syllabus and past papers, plans your study time, and keeps a l
 
 ## What it does
 
+- **A Dynamic Island for Windows.** A black pill at the top of the screen with your focus timer. Music from any player (Spotify, YouTube in a browser, …) pops out as a cover bubble. Hover for the timer or music card, press **Ctrl + Space** anywhere to jot a task, and get notifications with real buttons. It stays visible over full-screen apps.
+- **Your AI agents, working together.** Stack connects itself to Claude Desktop, Claude Code, Antigravity and Cursor through its built-in MCP connector, including tools you install later. Ask any of them *"add this plan to Stack"* or *"what's on my plate today?"*, let them hand work to each other, and see what every AI session is doing (working, needs you, finished) on Stack's AI page.
+- **Team stacks.** Send teammates tasks, plans and questions, and get replies, delivered instantly to their island.
+- **Plans and to-dos.** Projects and tasks with dates, plus plans your AI tools add for you, all on one board.
+- **A downloads sorter that asks first.** Rules you pick on first run (college files into subject folders, screenshots, WhatsApp images). Stack proposes each move on the island and only moves after you say yes. Every move can be undone, and nothing is ever deleted without you.
+
+### Built for students too
+
 - **Builds your course from your files.** Tell Stack what you're studying (e.g. *TMA316*). It searches the folders you choose, by file name and inside your PDFs, finds the syllabus and past papers, and turns the syllabus into units and topics. Nothing is hard-coded to any college or course.
 - **Shows what past papers actually ask.** Every past-paper question is matched to a topic, so each unit shows which topics come up most and the real questions behind them.
-- **Plans your time.** A study plan built from your units and hours, linked both ways: give a unit more time and the plan follows; edit the plan and the unit's planned hours update.
-- **A Dynamic Island for Windows.** A black pill at the top of the screen with your focus timer. Music from any player (Spotify, YouTube in a browser, …) pops out as a cover bubble. Hover for the timer or music card, press **Ctrl + Space** anywhere to jot a task, and get notifications with real buttons. It stays visible over full-screen apps.
-- **A downloads sorter that asks first.** Rules you pick on first run (college files into subject folders, screenshots, WhatsApp images). Stack proposes each move on the island and only moves after you say yes. Every move can be undone, and nothing is ever deleted without you.
-- **Works with your AI tools.** Stack connects itself to Claude Desktop, Claude Code, Antigravity and Cursor through its built-in MCP connector, including tools you install later. Ask any of them *"add this plan to Stack"* or *"what's on my plate today?"*, and see what each AI session is doing on Stack's AI page.
-- **Team stacks.** Send teammates tasks, plans and questions, and get replies, delivered instantly to their island.
+- **Plans your study time.** A study plan built from your units and hours, linked both ways: give a unit more time and the plan follows; edit the plan and the unit's planned hours update.
 
 <p align="center"><img src="assets/stack-study.png" alt="Stack's Study page: timer card, units and plan side by side" width="860"></p>
 

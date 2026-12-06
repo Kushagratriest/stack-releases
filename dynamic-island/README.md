@@ -142,7 +142,7 @@ Improvements are very welcome — fork, change, open a PR. Open an issue first f
 
 ## Part of Stack
 
-This island comes from **[Stack](https://github.com/Kushagratriest/stack-releases)**, a study planner for Windows I'm building. Inside Stack the
+This island comes from **[Stack](https://github.com/Kushagratriest/stack-releases)**, my desktop command centre for tasks, AI agents and teams. Inside Stack the
 island shows your current study block and exam countdown, asks before sorting your downloads, and
 delivers tasks from your team and your AI agents (Claude, Claude Code, Antigravity, Cursor) — all
 connected through Stack. This folder is the open-source core; [get Stack](https://github.com/Kushagratriest/stack-releases/releases/latest) for
