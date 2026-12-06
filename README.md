@@ -18,6 +18,20 @@ It reads your own syllabus and past papers, plans your study time, and keeps a l
 
 <p align="center"><img src="assets/stack-study.png" alt="Stack's Study page: timer card, units and plan side by side" width="860"></p>
 
+## The Stack MCP connector (in preparation)
+
+One connector that links Stack to the AI tools you already use: **Claude, Claude Code, Antigravity and Cursor**. Stack registers it for you, including tools you install later, so you can:
+
+- say *“add this plan to Stack”* in Claude or Antigravity and get real tasks with dates;
+- ask *“what's on my plate today?”* or *“what do past papers ask about Probability?”*;
+- see every AI session's status (working, needs you, finished) on Stack's AI page.
+
+It already ships inside Stack for Windows. A standalone connector for people who don't use Stack is being prepared. [Watch this repo](https://github.com/Kushagratriest/stack-releases) to hear when it lands.
+
+## Open source: Dynamic Island for Windows
+
+Stack's island is open source as its own project: **[dynamic-island-windows](https://github.com/Kushagratriest/dynamic-island-windows)**: timer, now playing with cover art, quick notes and a plugin API. Stars and contributions welcome.
+
 ## Install
 
 1. Download **StackSetup-&lt;version&gt;.exe** from the [latest release](https://github.com/Kushagratriest/stack-releases/releases/latest). Only that file is needed.
