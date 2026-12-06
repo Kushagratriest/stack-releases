@@ -1,0 +1,29 @@
+name: island-tests
+on:
+  push:
+    branches: [main]
+    paths: ["dynamic-island/**", ".github/workflows/island-*.yml"]
+  pull_request:
+    paths: ["dynamic-island/**", ".github/workflows/island-*.yml"]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: dynamic-island
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - name: Import the Windows media backend
+        if: runner.os == 'Windows'
+        run: python -c "import winsdk.windows.media.control, dynamic_island.window"

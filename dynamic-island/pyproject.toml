@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dynamic-island-windows"
+version = "0.1.0"
+description = "A Dynamic Island for Windows 11: focus timer, now playing with cover art, quick notes and a local plugin API."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+authors = [{ name = "Kushagra Bhushan" }]
+requires-python = ">=3.10"
+dependencies = [
+  "pywebview>=5.0",
+  "winsdk>=1.0.0b10; sys_platform == 'win32'",
+]
+keywords = ["dynamic-island", "windows-11", "pywebview", "productivity"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+dynamic-island = "dynamic_island.app:main"
+
+[tool.setuptools]
+packages = ["dynamic_island"]
+
+[tool.setuptools.package-data]
+dynamic_island = ["web/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

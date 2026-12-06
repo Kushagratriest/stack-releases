@@ -1,0 +1,41 @@
+name: island-release
+on:
+  push:
+    tags: ["island-v*"]
+permissions:
+  contents: write
+defaults:
+  run:
+    working-directory: dynamic-island
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]" pyinstaller
+      - run: python -m pytest -q
+      - name: Build portable exe
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name DynamicIsland
+          --add-data "dynamic_island/web;dynamic_island/web"
+          --collect-submodules winsdk.windows.media
+          --collect-submodules winsdk.windows.storage
+          --collect-submodules winsdk.windows.foundation
+          dynamic_island/__main__.py
+      - name: Checksum
+        shell: pwsh
+        run: (Get-FileHash dist/DynamicIsland.exe -Algorithm SHA256).Hash + "  DynamicIsland.exe" | Out-File -Encoding ascii dist/SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Dynamic Island ${{ github.ref_name }}
+          # never take over "Latest": Stack's installer and auto-update use that release
+          make_latest: "false"
+          files: |
+            dynamic-island/dist/DynamicIsland.exe
+            dynamic-island/dist/SHA256SUMS.txt
+          body: |
+            Open-source Dynamic Island for Windows 11 (GPL-3.0), part of Stack.
+            Portable: download DynamicIsland.exe and run it. Want it connected to your study plan and AI agents? Get Stack from the latest release.

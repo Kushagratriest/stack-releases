@@ -28,6 +28,14 @@ One connector that links Stack to the AI tools you already use: **Claude, Claude
 
 It already ships inside Stack for Windows. A standalone connector for people who don't use Stack is being prepared. [Watch this repo](https://github.com/Kushagratriest/stack-releases) to hear when it lands.
 
+## The Dynamic Island is open source
+
+<p align="center"><img src="dynamic-island/docs/demo.gif" alt="The island: compact timer, timer card, album-cover bubble, music card, quick note and a notification" width="560"></p>
+
+The island at the heart of Stack is open source under the GPL-3.0, in [`dynamic-island/`](dynamic-island). It runs on its own too: focus timer, now playing from any player with cover art and controls, **Ctrl + Space** quick notes, and a small local API so any app can push a timer or a notification.
+
+Developers: fork it, improve it, send a PR. Improvements flow back into Stack. Everyone else: Stack is the full version, with the island wired into your study plan, your team and your AI agents.
+
 ## Install
 
 1. Download **StackSetup-&lt;version&gt;.exe** from the [latest release](https://github.com/Kushagratriest/stack-releases/releases/latest). Only that file is needed.
@@ -47,9 +55,11 @@ It already ships inside Stack for Windows. A standalone connector for people who
 
 **Does it work on macOS?** Not from this page yet. A Mac version exists and is being prepared for release.
 
-**Why do the release pages list "Source code"?** GitHub adds those archives to every release automatically. They contain only this README; Stack's source is private.
+**Why do the release pages list "Source code"?** GitHub adds those archives to every release automatically. They contain this page and the open-source Dynamic Island; the rest of Stack's source is private.
+
+**Can I use the island without Stack?** Yes: see [`dynamic-island/`](dynamic-island). It's GPL-3.0, so keep the credit and share your changes.
 
 **Found a bug or have an idea?** [Open an issue](https://github.com/Kushagratriest/stack-releases/issues) with a screenshot.
 
 ---
-<sub>Requirements: Windows 11 (64-bit). Made by Kushagra.</sub>
+<sub>Requirements: Windows 11 (64-bit). Made by Kushagra Bhushan.</sub>
