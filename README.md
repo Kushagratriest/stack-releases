@@ -28,10 +28,6 @@ One connector that links Stack to the AI tools you already use: **Claude, Claude
 
 It already ships inside Stack for Windows. A standalone connector for people who don't use Stack is being prepared. [Watch this repo](https://github.com/Kushagratriest/stack-releases) to hear when it lands.
 
-## Open source: Dynamic Island for Windows
-
-Stack's island is open source as its own project: **[dynamic-island-windows](https://github.com/Kushagratriest/dynamic-island-windows)**: timer, now playing with cover art, quick notes and a plugin API. Stars and contributions welcome.
-
 ## Install
 
 1. Download **StackSetup-&lt;version&gt;.exe** from the [latest release](https://github.com/Kushagratriest/stack-releases/releases/latest). Only that file is needed.
