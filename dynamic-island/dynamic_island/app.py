@@ -14,6 +14,13 @@ def page_path():
     return WEB / "island.html"
 
 
+def page_html(query=""):
+    """The island page with its query injected. Loaded as HTML, not a file:// URL: pywebview
+    mishandles file URLs with a query string on Windows (the window shows "file not found")."""
+    html = page_path().read_text(encoding="utf-8")
+    return html.replace("<head>", f"<head><script>window.ISLAND_QUERY = {query!r};</script>", 1)
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(prog="dynamic-island", description="A Dynamic Island for Windows 11.")
     p.add_argument("--minutes", type=float, default=25, help="focus timer length (default 25)")
@@ -34,7 +41,7 @@ def main(argv=None):
     if not args.no_plugins:
         from dynamic_island.plugin_api import PluginServer
         server = PluginServer(island, port=args.plugin_port).start()
-    create_island_window(webview, page_path().as_uri() + "?app=1", island)
+    create_island_window(webview, None, island, html=page_html("app=1"))
     try:
         webview.start()
     finally:

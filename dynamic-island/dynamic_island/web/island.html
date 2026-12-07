@@ -102,7 +102,7 @@ body.shot *{transition:none!important;animation-play-state:paused!important}
 "use strict";
 if (/Windows/.test(navigator.userAgent)) document.body.classList.add("win");
 const $ = s => document.querySelector(s), pill = $("#pill"), bubble = $("#bubble");
-const Q = new URLSearchParams(location.search);
+const Q = new URLSearchParams(window.ISLAND_QUERY ?? location.search);  // the app injects ISLAND_QUERY
 const CARD = {timer: [400, 158], music: [400, 190], cap: [420, 128], note: [430, 74]};
 const SHADOW_X = 32, SHADOW_B = 7, TOP = 12, GAP = 8, BUBBLE = 37, RING = 47.1;
 

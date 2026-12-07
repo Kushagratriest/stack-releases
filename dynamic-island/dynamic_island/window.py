@@ -304,7 +304,7 @@ def _hotkey_loop(window):
                 pass
 
 
-def create_island_window(webview, url, island):
+def create_island_window(webview, url, island, html=None):
     """Create (not start) the island window for `island` (a core.Island)."""
     api = IslandApi(island)
     w, h = INITIAL_SIZE
@@ -313,7 +313,7 @@ def create_island_window(webview, url, island):
         x, y, w, h = island_frame(_work_area(), w, h)
         kwargs = {"x": x, "y": y}
     window = webview.create_window(
-        "Dynamic Island", url, js_api=api, width=w, height=h, frameless=True, on_top=True,
+        "Dynamic Island", url, html=html, js_api=api, width=w, height=h, frameless=True, on_top=True,
         transparent=True, easy_drag=False, resizable=False, focus=True, **kwargs)
     api.bind(window)
     if sys.platform == "win32":

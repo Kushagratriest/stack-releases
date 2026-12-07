@@ -82,3 +82,9 @@ def test_region_rects_scale_and_clamp():
     from dynamic_island.window import region_rects
     assert region_rects([[32, 12, 196, 37, 999]], 1.5) == [(48, 18, 343, 75, 56)]
     assert region_rects([[0, 0, 0, 10, 2], ["x"], None, [1, 2, 3]], 1) == []
+
+
+def test_page_html_injects_query():
+    from dynamic_island.app import page_html
+    html = page_html("app=1")
+    assert "window.ISLAND_QUERY = 'app=1';" in html and html.index("ISLAND_QUERY") < html.index("<style>")

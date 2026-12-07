@@ -20,7 +20,6 @@ from dynamic_island.core import Island
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "smoke")
 OUT.mkdir(parents=True, exist_ok=True)
-PAGE = (Path(island.__file__).parent / "web" / "island.html").as_uri() + "?demo=both"
 MAGENTA = "#ff00ff"
 
 
@@ -64,6 +63,7 @@ if __name__ == "__main__":
     screen = webview.screens[0]
     bg = webview.create_window("smoke-bg", html=f"<body style='margin:0;background:{MAGENTA}'></body>",
                                width=screen.width, height=420, x=0, y=0, frameless=True)
-    win = island.create_island_window(webview, PAGE, Island(home=OUT / "home"))
+    from dynamic_island.app import page_html
+    win = island.create_island_window(webview, None, Island(home=OUT / "home"), html=page_html("demo=both"))
     webview.start(run, (bg, win))
     sys.exit(0 if (OUT / "PASS").exists() else 1)
