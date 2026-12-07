@@ -76,3 +76,9 @@ def test_page_ships_with_package():
 def test_args():
     a = parse_args(["--minutes", "50", "--no-plugins"])
     assert a.minutes == 50 and a.no_plugins
+
+
+def test_region_rects_scale_and_clamp():
+    from dynamic_island.window import region_rects
+    assert region_rects([[32, 12, 196, 37, 999]], 1.5) == [(48, 18, 343, 75, 56)]
+    assert region_rects([[0, 0, 0, 10, 2], ["x"], None, [1, 2, 3]], 1) == []

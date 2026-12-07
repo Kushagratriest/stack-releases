@@ -27,3 +27,13 @@ jobs:
       - name: Import the Windows media backend
         if: runner.os == 'Windows'
         run: python -c "import winsdk.windows.media.control, dynamic_island.window"
+      - name: Open the real island and check it is see-through
+        if: runner.os == 'Windows'
+        run: |
+          pip install pillow
+          python -m scripts.island_smoke smoke
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Windows'
+        with:
+          name: island-smoke
+          path: dynamic-island/smoke/

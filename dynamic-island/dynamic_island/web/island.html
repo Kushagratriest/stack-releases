@@ -69,6 +69,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .nact button.y{background:#fff;color:#000}
 #v-note{padding:0 18px}
 .tnext button{padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:600;font-size:12px;margin-left:4px}
+/* Windows: the window is colour-keyed/clipped to the pill, so a soft shadow would only leave a halo */
+body.win .pill,body.win .bubble{box-shadow:none}
 body.shot *{transition:none!important;animation-play-state:paused!important}
 </style></head><body>
 <div class="dyn" id="dyn">
@@ -98,6 +100,7 @@ body.shot *{transition:none!important;animation-play-state:paused!important}
 
 <script>
 "use strict";
+if (/Windows/.test(navigator.userAgent)) document.body.classList.add("win");
 const $ = s => document.querySelector(s), pill = $("#pill"), bubble = $("#bubble");
 const Q = new URLSearchParams(location.search);
 const CARD = {timer: [400, 158], music: [400, 190], cap: [420, 128], note: [430, 74]};
@@ -132,10 +135,19 @@ function nativeSize() {
   const w = parseInt(pill.style.getPropertyValue("--w")) + (m === "both" ? GAP + BUBBLE : 0);
   return [w + 2 * SHADOW_X, TOP + 37 + SHADOW_B];
 }
+// The visible parts of the island inside a native window of width `w`, as [x, y, w, h, radius];
+// Python clips the window to them so nothing around the pill shows or catches clicks.
+function shapes(w) {
+  const pw = open ? CARD[open][0] : parseInt(pill.style.getPropertyValue("--w")), ph = open ? CARD[open][1] : 37;
+  const both = !open && mode() === "both", x = (w - pw - (both ? GAP + BUBBLE : 0)) / 2;
+  const out = [[x, TOP, pw, ph, open ? 40 : ph / 2]];
+  if (both) out.push([x + pw + GAP, TOP, BUBBLE, BUBBLE, BUBBLE / 2]);
+  return out;
+}
 let lastSize = "";
 function fitWindow(delay) {
   clearTimeout(shrinkTimer);
-  const apply = () => { const [w, h] = nativeSize(), k = w + "x" + h; if (k !== lastSize && api && api.resize) { lastSize = k; api.resize(w, h); } };
+  const apply = () => { const [w, h] = nativeSize(), sh = shapes(w), k = JSON.stringify([w, h, sh]); if (k !== lastSize && api && api.resize) { lastSize = k; api.resize(w, h, sh); } };
   delay ? (shrinkTimer = setTimeout(apply, delay)) : apply();
 }
 

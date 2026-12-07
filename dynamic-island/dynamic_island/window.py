@@ -35,6 +35,98 @@ def _work_area():
     return tuple(round(v / scale) for v in (rect.left, rect.top, rect.right, rect.bottom))
 
 
+# Colour the island window is keyed out with (see _make_see_through). Near-black, so the pill's
+# anti-aliased black edges blend into it without a visible fringe.
+KEY_RGB = (1, 2, 3)
+
+
+def region_rects(shapes, scale):
+    """CSS-pixel shapes [x, y, w, h, radius] -> physical (x1, y1, x2, y2, ellipse) for
+    CreateRoundRectRgn. Bad entries are skipped."""
+    out = []
+    for shape in shapes or []:
+        try:
+            x, y, w, h, r = (float(v) for v in shape)
+        except (TypeError, ValueError):
+            continue
+        if w <= 0 or h <= 0:
+            continue
+        r = max(0.0, min(r, w / 2, h / 2))
+        out.append((round(x * scale), round(y * scale), round((x + w) * scale) + 1,
+                    round((y + h) * scale) + 1, round(2 * r * scale)))
+    return out
+
+
+def _hwnd(window):
+    try:
+        return window.native.Handle.ToInt64()  # pywebview's WinForms Form
+    except AttributeError:
+        return None
+
+
+def _win32():
+    """Private user32/gdi32 handles with argtypes set, so 64-bit handles are not truncated. Private
+    so the prototypes don't leak into pywebview, which calls the shared windll functions."""
+    import ctypes
+    from ctypes import wintypes
+    u, g = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32")
+    u.GetDpiForWindow.argtypes, u.GetDpiForWindow.restype = [wintypes.HWND], wintypes.UINT
+    u.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND] + [ctypes.c_int] * 4 + [wintypes.UINT]
+    u.SetWindowPos.restype = wintypes.BOOL
+    u.SetWindowRgn.argtypes, u.SetWindowRgn.restype = [wintypes.HWND, wintypes.HRGN, wintypes.BOOL], ctypes.c_int
+    g.CreateRoundRectRgn.argtypes = [ctypes.c_int] * 6
+    g.CreateRoundRectRgn.restype = wintypes.HRGN
+    g.CombineRgn.argtypes = [wintypes.HRGN] * 3 + [ctypes.c_int]
+    g.DeleteObject.argtypes = [wintypes.HGDIOBJ]
+    return u, g
+
+
+def _place(window, x, y, w, h, shapes):
+    """Move/size the window (logical px) and clip it to the island's shapes, so nothing outside the
+    pill is drawn or catches clicks — even where WebView2 transparency does not reach."""
+    hwnd = _hwnd(window)
+    if not hwnd:
+        return
+    u, g = _win32()
+    scale = (u.GetDpiForWindow(hwnd) or 96) / 96
+    SWP_NOZORDER, SWP_NOACTIVATE = 0x0004, 0x0010
+    u.SetWindowPos(hwnd, None, round(x * scale), round(y * scale), round(w * scale), round(h * scale),
+                   SWP_NOZORDER | SWP_NOACTIVATE)
+    rects = region_rects(shapes, scale)
+    if not rects:
+        return
+    rgn = g.CreateRoundRectRgn(*rects[0], rects[0][4])
+    for r in rects[1:]:
+        part = g.CreateRoundRectRgn(*r, r[4])
+        g.CombineRgn(rgn, rgn, part, 2)  # RGN_OR
+        g.DeleteObject(part)
+    if not u.SetWindowRgn(hwnd, rgn, True):  # on success the system owns rgn
+        g.DeleteObject(rgn)
+
+
+def _make_see_through(window):
+    """pywebview makes the page transparent but leaves the WinForms Form painting its default grey
+    background. Paint the form a key colour and tell Windows to drop that colour: everything around
+    the pill becomes invisible and click-through."""
+    form = getattr(window, "native", None)
+    if form is None:
+        return
+    try:
+        from System import Action
+        from System.Drawing import Color
+
+        def apply():
+            key = Color.FromArgb(*KEY_RGB)
+            form.BackColor = key
+            form.TransparencyKey = key
+        if form.InvokeRequired:
+            form.Invoke(Action(apply))
+        else:
+            apply()
+    except Exception:  # never take the island down over cosmetics; the region still clips it
+        pass
+
+
 class _Media:
     """GlobalSystemMediaTransportControls (any player) on a private asyncio loop thread."""
 
@@ -167,23 +259,30 @@ class IslandApi:
         except Exception:
             return False
 
-    def resize(self, width, height):
+    def resize(self, width, height, shapes=None):
+        """Native window = (width, height) at the top centre; `shapes` = the visible island parts as
+        [x, y, w, h, radius] in page pixels, used to clip the window."""
         if self._window is None or sys.platform != "win32":
             return
         x, y, w, h = island_frame(_work_area(), width, height)
-        self._window.resize(w, h)
-        self._window.move(x, y)
+        try:
+            _place(self._window, x, y, w, h, shapes)
+        except Exception:
+            self._window.resize(w, h)
+            self._window.move(x, y)
 
 
 def _bring_to_front(window):
     """Give the island keyboard focus so the capture field can be typed into. Windows lets the
     process that received a hotkey take the foreground."""
     import ctypes
-    try:
-        hwnd = window.native.Handle.ToInt64()  # pywebview's WinForms Form
-    except AttributeError:
+    from ctypes import wintypes
+    hwnd = _hwnd(window)
+    if not hwnd:
         return
-    ctypes.windll.user32.SetForegroundWindow(hwnd)
+    u = ctypes.WinDLL("user32")
+    u.SetForegroundWindow.argtypes = [wintypes.HWND]
+    u.SetForegroundWindow(hwnd)
 
 
 def _hotkey_loop(window):
@@ -198,8 +297,11 @@ def _hotkey_loop(window):
     msg = wintypes.MSG()
     while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
         if msg.message == WM_HOTKEY and msg.wParam == HOTKEY_ID:
-            _bring_to_front(window)
-            window.evaluate_js("window.openCapture()")
+            try:
+                _bring_to_front(window)
+                window.evaluate_js("window.openCapture && window.openCapture()")
+            except Exception:  # page reloading: keep the hotkey thread alive
+                pass
 
 
 def create_island_window(webview, url, island):
@@ -215,6 +317,10 @@ def create_island_window(webview, url, island):
         transparent=True, easy_drag=False, resizable=False, focus=True, **kwargs)
     api.bind(window)
     if sys.platform == "win32":
+        events = getattr(window, "events", None)
+        if events is not None:
+            events.shown += lambda *a: _make_see_through(window)
+            events.loaded += lambda *a: _make_see_through(window)
         threading.Thread(target=_hotkey_loop, args=(window,), daemon=True,
                          name="island-hotkey").start()
     return window
